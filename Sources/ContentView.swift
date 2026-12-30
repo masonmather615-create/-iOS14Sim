@@ -11,21 +11,21 @@ struct ContentView: View {
     @State private var activeApp: SimApp? = nil
 
     let apps: [SimApp] = [
-        SimApp(name: "Settings", icon: "gear", color: .gray),
-        SimApp(name: "Safari", icon: "safari.fill", color: .blue),
+        SimApp(name: "Music", icon: "music.note", color: .pink),
+        SimApp(name: "Contacts", icon: "person.crop.circle.fill", color: .brown),
         SimApp(name: "Photos", icon: "photo.on.rectangle.angled", color: .orange),
+        SimApp(name: "Safari", icon: "safari.fill", color: .blue),
         SimApp(name: "Weather", icon: "cloud.sun.fill", color: .cyan),
         SimApp(name: "Notes", icon: "note.text", color: .yellow),
         SimApp(name: "Clock", icon: "clock.fill", color: .black),
-        SimApp(name: "Maps", icon: "map.fill", color: .green),
-        SimApp(name: "Music", icon: "music.note", color: .pink)
+        SimApp(name: "Settings", icon: "gear", color: .gray)
     ]
 
     let dockApps: [SimApp] = [
         SimApp(name: "Phone", icon: "phone.fill", color: .green),
-        SimApp(name: "Messages", icon: "message.fill", color: .green),
         SimApp(name: "Safari", icon: "safari.fill", color: .blue),
-        SimApp(name: "Music", icon: "music.note", color: .pink)
+        SimApp(name: "Music", icon: "music.note", color: .pink),
+        SimApp(name: "Photos", icon: "photo.on.rectangle.angled", color: .orange)
     ]
 
     var body: some View {
@@ -40,12 +40,9 @@ struct ContentView: View {
             VStack(spacing: 24) {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Cupertino")
-                            .font(.headline)
-                        Text("72°")
-                            .font(.system(size: 40, weight: .light))
-                        Text("Mostly Sunny")
-                            .font(.caption)
+                        Text("Cupertino").font(.headline)
+                        Text("72°").font(.system(size: 40, weight: .light))
+                        Text("Mostly Sunny").font(.caption)
                     }
                     Spacer()
                     Image(systemName: "sun.max.fill")
@@ -89,7 +86,9 @@ struct ContentView: View {
                 HStack(spacing: 22) {
                     ForEach(dockApps) { app in
                         Button {
-                            activeApp = app
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                activeApp = app
+                            }
                         } label: {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .fill(app.color.gradient)
@@ -110,28 +109,46 @@ struct ContentView: View {
             }
 
             if let app = activeApp {
-                VStack {
-                    HStack {
-                        Text(app.name)
-                            .font(.largeTitle.bold())
-                        Spacer()
-                    }
-                    .padding()
-                    Spacer()
-                    Text("\(app.name) Simulator View")
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Capsule()
-                        .fill(Color.primary.opacity(0.4))
-                        .frame(width: 135, height: 5)
-                        .padding(.bottom, 8)
-                        .onTapGesture {
-                            withAnimation { activeApp = nil }
+                VStack(spacing: 0) {
+                    Group {
+                        switch app.name {
+                        case "Music":
+                            RealMusicView()
+                        case "Contacts", "Phone":
+                            RealContactsView()
+                        case "Photos":
+                            RealPhotosView()
+                        case "Safari":
+                            RealSafariView()
+                        default:
+                            VStack {
+                                HStack {
+                                    Text(app.name).font(.largeTitle.bold())
+                                    Spacer()
+                                }
+                                .padding()
+                                Spacer()
+                                Text("\(app.name) Simulator View").foregroundColor(.secondary)
+                                Spacer()
+                            }
                         }
+                    }
+
+                    VStack {
+                        Capsule()
+                            .fill(Color.primary.opacity(0.4))
+                            .frame(width: 135, height: 5)
+                            .padding(.vertical, 10)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .background(Color(.systemBackground))
+                    .onTapGesture {
+                        withAnimation { activeApp = nil }
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color(.systemBackground))
-                .transition(.scale(scale: 0.9).combined(with: .opacity))
+                .transition(.scale(scale: 0.92).combined(with: .opacity))
                 .ignoresSafeArea(edges: .bottom)
             }
         }
